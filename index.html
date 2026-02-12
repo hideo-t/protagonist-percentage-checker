@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日のあなた、何％主人公？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 390px;
+            width: 100%;
+            min-height: 600px;
+            padding: 30px 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .start-button, .choice-button, .action-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 0;
+            min-height: 50px;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .start-button:hover, .choice-button:hover, .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .choice-button {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            border: 2px solid #e1e8ed;
+            margin: 8px 0;
+        }
+
+        .choice-button:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .result-percentage {
+            font-size: 48px;
+            font-weight: 800;
+            color: #667eea;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-description {
+            font-size: 14px;
+            color: #5a6c7d;
+            line-height: 1.7;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 15px;
+        }
+
+        .action-suggestion {
+            font-size: 14px;
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: 500;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .footer {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 30px;
+            line-height: 1.4;
+        }
+
+        .button-container {
+            margin-top: 30px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 4px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 2px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 430px) {
+            .container {
+                margin: 10px;
+                padding: 25px 20px;
+                min-height: 550px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .result-percentage {
+                font-size: 42px;
+            }
+        }
+
+        .end-background {
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 30%, #f39c12 70%, #e67e22 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img class="background-image" src="assets/illustrations/start_bg.png" alt="✨" onerror="this.style.display='flex'; this.innerHTML='✨'">
+        
+        <!-- START SCREEN -->
+        <div id="start-screen" class="screen active">
+            <h1>今日のあなた、何％主人公？</h1>
+            <p class="subtitle">今日のあなたの"物語濃度"を測定します。</p>
+            <div class="button-container">
+                <button class="start-button" onclick="startQuiz()">はじめる</button>
+            </div>
+        </div>
+
+        <!-- QUESTION SCREENS -->
+        <div id="question-screen" class="screen">
+            <div class="progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="question" id="question-text"></div>
+            <div id="choices-container"></div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="screen">
+            <div class="result-percentage" id="result-percentage"></div>
+            <div class="result-title" id="result-title"></div>
+            <div class="result-description" id="result-description"></div>
+            <div class="action-suggestion" id="action-suggestion"></div>
+            <div class="button-container">
+                <button class="action-button" onclick="saveResult()">結果を保存</button>
+                <button class="action-button" onclick="restartQuiz()">もう一度試す</button>
+            </div>
+            <div class="footer">
+                3min App Series<br>
+                created by 世界王
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                text: "朝起きたときの気分は？",
+                choices: [
+                    { text: "今日は何か起こりそう", score: 30 },
+                    { text: "普通", score: 15 },
+                    { text: "できれば寝ていたい", score: 5 }
+                ]
+            },
+            {
+                id: 2,
+                text: "最近よく使う言葉は？",
+                choices: [
+                    { text: "やってみる", score: 30 },
+                    { text: "まあいいか", score: 15 },
+                    { text: "めんどくさい", score: 5 }
+                ]
+            },
+            {
+                id: 3,
+                text: "今、少しでも挑戦したいことは？",
+                choices: [
+                    { text: "ある", score: 30 },
+                    { text: "ちょっとある", score: 15 },
+                    { text: "特にない", score: 5 }
+                ]
+            }
+        ];
+
+        const resultTypes = {
+            high: {
+                title: "冒険直前モード",
+                description: "近いうちに、小さな選択があなたを試します。\nそれを選んだ瞬間、物語は進みます。",
+                action: "今日はひとつだけ、自分から動いてみてください。"
+            },
+            medium_high: {
+                title: "転機の入り口",
+                description: "何かが始まる予感があなたの中で育っています。\nその直感を信じて、小さな一歩を踏み出してみませんか。",
+                action: "今日は普段とは違う選択を、ひとつだけしてみてください。"
+            },
+            medium: {
+                title: "小さな覚醒",
+                description: "日常の中にある小さな輝きに気づき始めています。\nあなたの物語は、静かに動き出しています。",
+                action: "今日は周りをいつもより少し注意深く見てみてください。"
+            },
+            medium_low: {
+                title: "物語が動き出す前夜",
+                description: "まだ表面は静かですが、心の奥で何かが準備されています。\n焦る必要はありません。時が来れば自然と動き出します。",
+                action: "今日は自分の気持ちに、少し耳を傾けてみてください。"
+            },
+            low: {
+                title: "まだ静かな序章",
+                description: "すべての物語には静かな始まりがあります。\n今のあなたは、まだ知らない自分との出会いを待っているところです。",
+                action: "今日はゆっくりと、自分のペースで過ごしてください。"
+            }
+        };
+
+        let currentQuestion = 0;
+        let totalScore = 0;
+        let selectedQuestions = [];
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz() {
+            selectedQuestions = shuffleArray(questions).slice(0, 3);
+            currentQuestion = 0;
+            totalScore = 0;
+            showScreen('question-screen');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = selectedQuestions[currentQuestion];
+            document.getElementById('question-text').textContent = question.text;
+            
+            const progressPercent = ((currentQuestion + 1) / selectedQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+            
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+            
+            question.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-button';
+                button.textContent = choice.text;
+                button.onclick = () => selectChoice(choice.score);
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        function selectChoice(score) {
+            totalScore += score;
+            currentQuestion++;
+            
+            if (currentQuestion < selectedQuestions.length) {
+                setTimeout(() => {
+                    showQuestion();
+                }, 300);
+            } else {
+                setTimeout(() => {
+                    showResult();
+                }, 300);
+            }
+        }
+
+        function showResult() {
+            const maxScore = selectedQuestions.length * 30;
+            const percentage = Math.round((totalScore / maxScore) * 100);
+            
+            let resultType;
+            if (percentage >= 80) {
+                resultType = resultTypes.high;
+            } else if (percentage >= 65) {
+                resultType = resultTypes.medium_high;
+            } else if (percentage >= 50) {
+                resultType = resultTypes.medium;
+            } else if (percentage >= 35) {
+                resultType = resultTypes.medium_low;
+            } else {
+                resultType = resultTypes.low;
+            }
+
+            document.getElementById('result-percentage').textContent = `主人公度 ${percentage}%`;
+            document.getElementById('result-title').textContent = resultType.title;
+            document.getElementById('result-description').textContent = resultType.description;
+            document.getElementById('action-suggestion').textContent = resultType.action;
+            
+            // Change background for result screen
+            const container = document.querySelector('.container');
+            const bgImage = document.querySelector('.background-image');
+            bgImage.src = 'assets/illustrations/end_bg.png';
+            bgImage.onerror = function() {
+                this.style.background = 'linear-gradient(180deg, #2c3e50 0%, #34495e 30%, #f39c12 70%, #e67e22 100%)';
+                this.innerHTML = '🌅';
+                this.style.display = 'flex';
+            };
+            
+            showScreen('result-screen');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function saveResult() {
+            // Create a simple save mechanism (could be enhanced with actual image generation)
+            const resultText = document.getElementById('result-percentage').textContent;
+            const resultTitle = document.getElementById('result-title').textContent;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: '今日のあなた、何％主人公？',
+                    text: `${resultText} - ${resultTitle}`,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                const text = `${resultText} - ${resultTitle}\n\n今日のあなた、何％主人公？\n${window.location.href}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('結果をクリップボードにコピーしました！');
+                }).catch(() => {
+                    alert('結果:\n' + text);
+                });
+            }
+        }
+
+        function restartQuiz() {
+            // Reset background
+            const bgImage = document.querySelector('.background-image');
+            bgImage.src = 'assets/illustrations/start_bg.png';
+            bgImage.onerror = function() {
+                this.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                this.innerHTML = '✨';
+                this.style.display = 'flex';
+            };
+            
+            showScreen('start-screen');
+        }
+
+        // Touch event optimization for mobile
+        document.addEventListener('touchstart', function() {}, {passive: true});
+    </script>
+</body>
+</html>
